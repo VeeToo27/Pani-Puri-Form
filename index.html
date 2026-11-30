@@ -145,9 +145,9 @@ function bind(q){const v=A[q.id];
 async function next(){const q=Q[i];if(!ok(q)){$('#err').textContent='Pick an answer before the next ticket prints.';return}
  if(i<Q.length-1){back=false;i++;return render()}
  const b=$('#nx');b.disabled=true;b.textContent='Sending...';
- try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:A})});if(!r.ok)throw 0;
+ try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:A})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Server error '+r.status)}
   $('#fill').style.height='100%';$('#gp').textContent='100%';$('#survey').style.display='none';$('#done').style.display='block';
   $('#tok').textContent='#'+Math.floor(100+Math.random()*900);confetti()}
- catch(e){b.disabled=false;b.textContent='Send order';$('#err').textContent='Could not send. Check your connection and try again.'}}
+ catch(e){b.disabled=false;b.textContent='Send order';$('#err').textContent='Could not send: '+e.message}}
 function confetti(){const e=['🥟','🥣','🍘','🍱','🥽','✨'];for(let k=0;k<45;k++){const d=document.createElement('i');d.className='conf';d.textContent=e[k%6];d.style.cssText=`left:${Math.random()*100}vw;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;document.body.append(d);setTimeout(()=>d.remove(),7000)}}
 </script></body></html>
