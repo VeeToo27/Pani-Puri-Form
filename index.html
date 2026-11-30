@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bite & Beyond — Place your feedback order</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1b1740;--green:#1fae63;--gold:#ffb81c;--pink:#ff4f81;--paper:#fffdf7;--ink:#1b1740;--mute:#6b6890}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
+background:radial-gradient(circle at 20% 0,#3b2f8f 0,transparent 45%),radial-gradient(circle at 90% 100%,#0e6b52 0,transparent 40%),var(--night)}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;margin:0}
+button{font:inherit;cursor:pointer;border:0}
+/* string lights + awning */
+.lights{position:fixed;top:0;left:0;right:0;height:16px;z-index:3;background:radial-gradient(circle,var(--gold) 3px,transparent 4px) 0 4px/36px 16px,radial-gradient(circle,var(--pink) 3px,transparent 4px) 18px 8px/36px 16px;animation:tw 1.6s steps(2) infinite}
+@keyframes tw{50%{opacity:.35}}
+.awning{height:54px;margin-top:16px;background:repeating-linear-gradient(90deg,var(--pink) 0 40px,#fff 40px 80px);-webkit-mask:radial-gradient(circle at 20px 100%,transparent 20px,#000 21px) 0 0/40px 100%;mask:radial-gradient(circle at 20px 100%,transparent 20px,#000 21px) 0 0/40px 100%;transform-origin:top;animation:drop .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes drop{from{transform:scaleY(0)}}
+main{max-width:680px;margin:0 auto;padding:10px 16px 100px;position:relative;z-index:2}
+/* intro */
+.intro{text-align:center;color:#fff;padding-top:26px}
+.window{width:170px;height:170px;margin:0 auto;border-radius:50%;padding:7px;background:conic-gradient(var(--gold),var(--pink),var(--green),var(--gold));animation:spin-in 1s cubic-bezier(.2,1.3,.4,1) both}
+.window img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;border:5px solid var(--night)}
+@keyframes spin-in{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.intro h1{font-size:clamp(34px,8vw,56px);line-height:1.02;margin:22px 0 12px;font-weight:800}
+.intro h1 small{display:block;font-size:.4em;font-weight:600;color:var(--gold);margin-top:8px}
+.intro p{color:#d6d3f5;line-height:1.6;max-width:520px;margin:0 auto 26px}
+.big{background:var(--gold);color:var(--night);padding:16px 34px;border-radius:99px;font-weight:800;font-size:18px;box-shadow:0 6px 0 #c98a00;transition:.15s}
+.big:hover{transform:translateY(-3px);box-shadow:0 9px 0 #c98a00}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00}
+.big:disabled{opacity:.5;pointer-events:none}
+.menu{display:flex;justify-content:center;gap:14px;margin-top:30px;font-size:34px}
+.menu span{animation:bob 2s ease-in-out infinite}.menu span:nth-child(2){animation-delay:.3s}.menu span:nth-child(3){animation-delay:.6s}.menu span:nth-child(4){animation-delay:.9s}.menu span:nth-child(5){animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+/* ticket */
+#survey,#done{display:none}
+.host{display:flex;align-items:center;gap:12px;color:#fff;margin:22px 0 14px}
+.host img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:3px solid var(--gold);flex:none}
+.host div{background:rgba(255,255,255,.14);padding:10px 16px;border-radius:4px 18px 18px 18px;font-size:14px;line-height:1.4;backdrop-filter:blur(6px)}
+.ticket{position:relative;background:var(--paper);border-radius:22px;padding:26px 22px 24px;box-shadow:0 20px 0 -8px rgba(0,0,0,.25),0 30px 60px rgba(0,0,0,.35);animation:print .6s cubic-bezier(.2,1,.3,1) both;transform-origin:top}
+.ticket.back{animation-name:printb}
+@keyframes print{from{transform:translateY(-40px) scaleY(.3);opacity:0}}
+@keyframes printb{from{transform:translateY(40px) scale(.95);opacity:0}}
+.ticket::before,.ticket::after{content:"";position:absolute;top:62px;width:26px;height:26px;border-radius:50%;background:var(--night)}
+.ticket::before{left:-13px}.ticket::after{right:-13px}
+.tk{display:flex;justify-content:space-between;align-items:center;padding-bottom:26px;border-bottom:3px dashed #d9d5ee;margin-bottom:18px;font-weight:700;color:var(--mute)}
+.tk b{font-family:'Bricolage Grotesque';font-size:22px;color:var(--ink)}
+.ticket h2{font-size:clamp(21px,5vw,28px);line-height:1.22;margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:16px;background:#f4f2fd;color:var(--ink);text-align:left;font-weight:500;border:2px solid transparent;transition:.2s}
+.opt em{font-style:normal;font-size:28px;transition:.3s}
+.opt:hover{transform:rotate(-1deg) translateX(4px);border-color:var(--gold)}
+.opt:hover em{transform:scale(1.3) rotate(12deg)}
+.opt.sel{background:#e2f8ec;border-color:var(--green);transform:none}
+.opt.sel em{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-14px) scale(1.4)}}
+.tray{margin-top:16px;min-height:50px;border-radius:14px;border:2px dashed #cfc9ee;display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;align-items:center;font-size:26px;color:var(--mute)}
+.tray i{font-style:normal;font-size:14px}
+.tray span{animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.rate{display:flex;gap:6px;align-items:center}
+.rate button{background:none;font-size:clamp(30px,9vw,44px);padding:2px;filter:grayscale(1) opacity(.35);transition:.25s}
+.rate button.on{filter:none;transform:scale(1.12)}
+.rate:hover button{filter:grayscale(.5) opacity(.7)}.rate button:hover{transform:scale(1.35) rotate(-10deg)!important;filter:none!important}
+.rl{margin-left:10px;font-weight:700;color:var(--green);min-width:80px}
+.grow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;padding:10px 0;border-bottom:1px solid #eceaf8}
+.grow b{font-size:15px;flex:1 1 200px}.grow .rate button{font-size:28px}
+.nps{position:relative;padding:50px 6px 6px}
+.nps input{width:100%;-webkit-appearance:none;appearance:none;height:14px;border-radius:9px;background:linear-gradient(90deg,var(--pink),var(--gold) 65%,var(--green));outline:0}
+.nps input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:6px solid var(--night);cursor:grab}
+.nps input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:6px solid var(--night)}
+.rocket{position:absolute;top:0;font-size:38px;transition:left .1s;transform:translateX(-50%) rotate(45deg);pointer-events:none}
+.rocket.fly{animation:shake .3s infinite}
+@keyframes shake{50%{transform:translateX(-50%) rotate(45deg) translateY(-4px)}}
+.nv{text-align:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:64px;line-height:1;margin-top:14px}
+.nz{text-align:center;color:var(--mute);min-height:22px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+textarea{width:100%;min-height:130px;padding:14px;border:2px solid #dcd8f2;border-radius:16px;font:inherit;background:#fff;color:var(--ink);resize:vertical;background-image:repeating-linear-gradient(transparent 0 27px,#eceaf8 27px 28px);line-height:28px}
+textarea:focus{outline:0;border-color:var(--green)}
+.err{color:var(--pink);min-height:22px;font-size:14px;margin-top:10px;font-weight:500}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.ghost{background:none;color:var(--mute);font-weight:700;padding:10px}
+.go{background:var(--night);color:#fff;padding:14px 28px;border-radius:99px;font-weight:700;transition:.2s}
+.go:hover{background:var(--green);transform:translateY(-2px)}
+/* pani glass progress */
+.glass{position:fixed;right:16px;bottom:16px;z-index:4;width:50px;height:78px;border:3px solid #fff;border-top:0;border-radius:6px 6px 22px 22px;overflow:hidden;background:rgba(255,255,255,.12)}
+.glass i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--green);transition:height .8s cubic-bezier(.3,1.4,.4,1)}
+.glass i::before{content:"";position:absolute;top:-8px;left:-50%;width:200%;height:16px;border-radius:40%;background:var(--green);animation:wave 2s linear infinite}
+@keyframes wave{to{transform:translateX(25%)}}
+.glass u{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;text-decoration:none;z-index:2;text-shadow:0 1px 3px #000}
+/* done */
+.receipt{text-align:center;color:#fff;padding-top:40px}
+.receipt .tok{display:inline-block;background:var(--paper);color:var(--ink);padding:24px 40px;border-radius:20px;margin:20px 0;border:3px dashed var(--gold);animation:print .8s both}
+.tok b{font-family:'Bricolage Grotesque';font-size:54px;display:block}
+.conf{position:fixed;top:-30px;font-size:26px;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="lights"></div><div class="awning"></div>
+<main>
+<section id="intro" class="intro">
+<div class="window"><img src="host.png" alt="Your host"></div>
+<h1 id="ttl"></h1><p id="desc"></p>
+<button class="big" id="go">Place your order</button>
+<div class="menu"><span>🥟</span><span>🥣</span><span>🍘</span><span>🍱</span><span>🥽</span></div>
+</section>
+<section id="survey"><div class="host"><img src="host.png" alt=""><div id="hm"></div></div><div id="stage"></div></section>
+<section id="done" class="receipt"><h1 style="font-size:46px">Order received!</h1><p>Your feedback is in the kitchen. See you next term.</p>
+<div class="tok">Your token<b id="tok"></b></div><p style="color:var(--gold)">Fill the glass, done.</p></section>
+</main>
+<div class="glass" id="glass" style="display:none"><i id="fill"></i><u id="gp">0</u></div>
+<script src="questions.js"></script>
+<script>
+const $=s=>document.querySelector(s);let i=0,A={},back=false;
+$('#ttl').innerHTML='Bite &amp; Beyond<small>Customer Feedback Survey · IIM Raipur</small>';
+$('#desc').textContent=DESC;
+const EM={q1:['☝️','✌️','🔥','🙈'],q2:['🥟','🥣','🍘','🍱','🥽','🛵'],q3:['🗣️','💬','📸','🪧','🚶'],q6:['🥟','🥣','🍘','🍱','🥽'],q8:['😍','🛠️','🤷','💸','😋']};
+const SAY=['One question at a time, and no wrong answers.','Almost like ordering chaat, only quieter.','Tell me what you really thought.','Honest answers make the next stall better.','Keep going, the glass is filling.'];
+const LAB=['Not good','Meh','Tasty','Great','Legendary'];
+const NPS=['Nobody hears about it','Maybe not','Only if asked','Probably','Yes, I would','Absolutely, I would','I would shout about it'];
+$('#go').onclick=()=>{$('#intro').style.display='none';$('#survey').style.display='block';$('#glass').style.display='block';render()};
+function ok(q){const v=A[q.id];if(q.opt)return true;if(q.type==='multi')return v&&v.length;if(q.type==='grid')return v&&Object.keys(v).length===q.rows.length;if(q.type==='text')return v&&v.trim();return v!==undefined}
+const rate=(k,v)=>[1,2,3,4,5].map(n=>`<button data-k="${k}" data-v="${n}" class="${v>=n?'on':''}" aria-label="${n}">🥟</button>`).join('');
+function render(){const q=Q[i],p=Math.round(i/Q.length*100);
+ $('#fill').style.height=p+'%';$('#gp').textContent=p+'%';$('#hm').textContent=SAY[i%SAY.length];
+ let h=`<div class="ticket ${back?'back':''}"><div class="tk"><span>Order ticket</span><b>${i+1} of ${Q.length}</b></div><h2>${q.q}</h2>`;
+ if(q.type==='single'||q.type==='multi'){h+=`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><em>${EM[q.id][k]}</em>${o}</button>`).join('')}</div>`;
+  if(q.type==='multi')h+=`<div class="tray" id="tray"></div>`}
+ if(q.type==='scale'&&q.max===5)h+=`<div class="rate" id="r5">${rate('s',A[q.id])}<span class="rl" id="rl"></span></div><div class="ends"><span>1 = ${q.lo}</span><span>5 = ${q.hi}</span></div>`;
+ if(q.type==='scale'&&q.max===10)h+=`<div class="nps"><span class="rocket" id="rk">🚀</span><input type="range" min="0" max="10" step="1" id="rg" value="${A[q.id]??0}"></div><div class="nv" id="nv">${A[q.id]??'?'}</div><div class="nz" id="nz">${A[q.id]===undefined?'Drag the rocket to launch your answer':''}</div><div class="ends"><span>0 = ${q.lo}</span><span>10 = ${q.hi}</span></div>`;
+ if(q.type==='grid')h+=q.rows.map(r=>`<div class="grow"><b>${r}</b><div class="rate" data-r="${r}">${rate(r,(A[q.id]||{})[r])}</div></div>`).join('');
+ if(q.type==='text'||q.type==='para')h+=`<textarea id="ta" placeholder="Write it like you'd tell a friend...">${A[q.id]||''}</textarea>`;
+ h+=`<div class="err" id="err"></div><div class="nav"><button class="ghost" id="pv" ${i?'':'style="visibility:hidden"'}>Back</button><button class="go" id="nx">${i===Q.length-1?'Send order':'Next'}</button></div></div>`;
+ $('#stage').innerHTML=h;bind(q)}
+function tray(q){const t=$('#tray');if(t)t.innerHTML=(A[q.id]||[]).length?A[q.id].map(o=>`<span>${EM[q.id][q.o.indexOf(o)]}</span>`).join(''):'<i>Tap what you tried and it lands on your tray</i>'}
+function bind(q){const v=A[q.id];
+ document.querySelectorAll('.opt').forEach(b=>{const o=q.o[b.dataset.k];if(q.type==='multi'?(v||[]).includes(o):v===o)b.classList.add('sel');
+  b.onclick=()=>{if(q.type==='multi'){const s=A[q.id]||[];A[q.id]=s.includes(o)?s.filter(x=>x!==o):[...s,o];b.classList.toggle('sel');tray(q)}
+  else{A[q.id]=o;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}}});
+ if(q.type==='multi')tray(q);
+ const r5=$('#r5');if(r5){const lab=()=>$('#rl').textContent=A[q.id]?LAB[A[q.id]-1]:'';lab();
+  r5.querySelectorAll('button').forEach(b=>b.onclick=()=>{A[q.id]=+b.dataset.v;r5.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A[q.id]));lab()})}
+ document.querySelectorAll('.grow .rate').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{A[q.id]={...(A[q.id]||{}),[g.dataset.r]:+b.dataset.v};g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=+b.dataset.v))}));
+ const rg=$('#rg');if(rg){const mv=()=>{const n=+rg.value;$('#rk').style.left=`calc(${n*10}% + ${17-n*3.4}px)`;};mv();
+  rg.oninput=()=>{A[q.id]=+rg.value;mv();$('#nv').textContent=rg.value;$('#nz').textContent=NPS[Math.min(6,Math.floor(rg.value*.65))];$('#rk').classList.add('fly')}}
+ const ta=$('#ta');if(ta)ta.oninput=()=>A[q.id]=ta.value;
+ $('#pv').onclick=()=>{back=true;i--;render()};$('#nx').onclick=next}
+async function next(){const q=Q[i];if(!ok(q)){$('#err').textContent='Pick an answer before the next ticket prints.';return}
+ if(i<Q.length-1){back=false;i++;return render()}
+ const b=$('#nx');b.disabled=true;b.textContent='Sending...';
+ try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:A})});if(!r.ok)throw 0;
+  $('#fill').style.height='100%';$('#gp').textContent='100%';$('#survey').style.display='none';$('#done').style.display='block';
+  $('#tok').textContent='#'+Math.floor(100+Math.random()*900);confetti()}
+ catch(e){b.disabled=false;b.textContent='Send order';$('#err').textContent='Could not send. Check your connection and try again.'}}
+function confetti(){const e=['🥟','🥣','🍘','🍱','🥽','✨'];for(let k=0;k<45;k++){const d=document.createElement('i');d.className='conf';d.textContent=e[k%6];d.style.cssText=`left:${Math.random()*100}vw;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;document.body.append(d);setTimeout(()=>d.remove(),7000)}}
+</script></body></html>

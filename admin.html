@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bite & Beyond — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--ink:#1b1740;--green:#1fae63;--gold:#ffb81c;--pink:#ff4f81;--mist:#f1efff;--card:#fff;--mute:#6b6890}
+@media(prefers-color-scheme:dark){:root{--ink:#f1efff;--mist:#14112e;--card:#211d47;--mute:#a9a6d0}}
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',sans-serif;background:var(--mist);color:var(--ink)}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0}
+button{font:inherit;cursor:pointer;border:0}
+.btn{background:var(--ink);color:var(--mist);padding:11px 22px;border-radius:99px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--gold)}
+.btn.g{background:var(--green);color:#fff}.btn.p{background:var(--pink);color:#fff}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{background:var(--card);padding:34px;border-radius:26px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(27,23,64,.2);animation:in .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.lbox input{width:100%;padding:13px 14px;margin:8px 0;border-radius:12px;border:2px solid rgba(127,127,170,.3);background:transparent;color:var(--ink);font:inherit}
+.lbox input:focus{outline:0;border-color:var(--green)}
+#lerr{color:var(--pink);min-height:20px;font-size:14px}
+#app{display:none;max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.top h1{font-size:30px}.acts{display:flex;gap:10px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:22px;padding:20px;border-left:8px solid var(--c)}
+.kpi b{font-family:'Bricolage Grotesque';font-size:40px;display:block;line-height:1}
+.kpi span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.card{background:var(--card);border-radius:22px;padding:20px;animation:in .6s both}
+.card h3{font-size:17px;margin-bottom:12px;line-height:1.3}
+.cv{position:relative;height:280px}
+.wide{grid-column:1/-1}
+.txt{max-height:300px;overflow:auto;display:grid;gap:8px}
+.txt p{margin:0;padding:10px 14px;background:rgba(127,127,170,.14);border-radius:12px;font-size:14px;line-height:1.45}
+.empty{color:var(--mute)}
+</style></head><body>
+<section id="login"><form class="lbox" onsubmit="return login(event)">
+<h1 style="font-size:28px">Admin sign in</h1><p style="color:var(--mute);margin:6px 0 14px">View survey results.</p>
+<input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
+<div id="lerr"></div><button class="btn" style="width:100%">Sign in</button></form></section>
+<main id="app">
+<div class="top"><h1>Bite &amp; Beyond results</h1><div class="acts">
+<button class="btn g" onclick="xl()">Download Excel</button><button class="btn p" onclick="pdf()">Download PDF</button>
+<button class="btn" onclick="load()">Refresh</button><button class="btn" onclick="logout()" style="background:transparent;color:var(--mute)">Sign out</button></div></div>
+<div id="dash"><div class="kpis" id="kpis"></div><div class="cards" id="cards"></div></div></main>
+<script src="questions.js"></script>
+<script>
+const $=s=>document.querySelector(s),COL=['#1fae63','#ffb81c','#ff4f81','#5b4fff','#18b4d8','#ff8a3d'];
+let rows=[],charts=[];
+async function api(u,p){const r=await fetch('/api/results',{headers:{'x-user':u,'x-pass':p}});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function login(e){e.preventDefault();try{rows=await api($('#u').value,$('#p').value);sessionStorage.a=JSON.stringify([$('#u').value,$('#p').value]);show()}catch(x){$('#lerr').textContent=x.message}return false}
+async function load(){try{rows=await api(...JSON.parse(sessionStorage.a));draw()}catch(x){logout()}}
+function logout(){sessionStorage.clear();location.reload()}
+function show(){$('#login').style.display='none';$('#app').style.display='block';draw()}
+if(sessionStorage.a)load().then(()=>{$('#login').style.display='none';$('#app').style.display='block'});
+const A=q=>rows.map(r=>r.answers[q]).filter(v=>v!==undefined&&v!=='');
+const cnt=(q,o)=>o.map(x=>A(q.id).flat().filter(v=>v===x).length);
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+function draw(){charts.forEach(c=>c.destroy());charts=[];
+ const g=Q.find(q=>q.id==='q6'),n9=A('q9'),pr=n9.filter(v=>v>=9).length,de=n9.filter(v=>v<=6).length,nps=n9.length?Math.round((pr-de)/n9.length*100):0;
+ const fc=cnt(g,g.o),top=fc.some(x=>x)?g.o[fc.indexOf(Math.max(...fc))]:'-';
+ $('#kpis').innerHTML=[[rows.length,'Total responses',COL[0]],[avg(A('q4')).toFixed(2)+' / 5','Average overall rating',COL[1]],[nps,'Net Promoter Score',COL[2]],[top,'Favorite item',COL[3]]]
+  .map(k=>`<div class="kpi" style="--c:${k[2]}"><b style="font-size:${String(k[0]).length>8?24:40}px">${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ let h='';Q.forEach(q=>{h+=`<div class="card ${q.type==='text'||q.type==='para'||q.type==='grid'?'wide':''}"><h3>${q.id.slice(1)}. ${q.q}</h3>`+
+  (q.type==='text'||q.type==='para'?`<div class="txt">${A(q.id).map(t=>`<p>${t.replace(/</g,'&lt;')}</p>`).join('')||'<span class="empty">No answers yet.</span>'}</div>`:`<div class="cv"><canvas id="c${q.id}"></canvas></div>`)+'</div>'});
+ $('#cards').innerHTML=h;
+ const mk=(id,cfg)=>charts.push(new Chart($('#c'+id),{...cfg,options:{responsive:true,maintainAspectRatio:false,animation:{duration:1200,easing:'easeOutQuart'},...cfg.options}}));
+ Q.forEach(q=>{
+  if(q.type==='single'){mk(q.id,{type:'doughnut',data:{labels:q.o,datasets:[{data:cnt(q,q.o),backgroundColor:COL,borderWidth:0}]},options:{cutout:'58%',plugins:{legend:{position:'right'}}}})}
+  if(q.type==='multi'){mk(q.id,{type:'bar',data:{labels:q.o.map(o=>o.split(' (')[0]),datasets:[{data:cnt(q,q.o),backgroundColor:COL,borderRadius:8}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}})}
+  if(q.type==='scale'){const ks=Array.from({length:q.max-q.min+1},(_,k)=>q.min+k);mk(q.id,{type:'bar',data:{labels:ks,datasets:[{data:ks.map(k=>A(q.id).filter(v=>v===k).length),backgroundColor:ks.map(k=>q.max===10?(k>=9?COL[0]:k>=7?COL[1]:COL[2]):COL[3]),borderRadius:8}]},options:{plugins:{legend:{display:false}}}})}
+  if(q.type==='grid'){const m=q.rows.map(r=>+avg(A(q.id).map(a=>a[r]).filter(Boolean)).toFixed(2));mk(q.id,{type:'bar',data:{labels:q.rows,datasets:[{label:'Average rating',data:m,backgroundColor:COL,borderRadius:8}]},options:{scales:{y:{min:0,max:5}},plugins:{legend:{display:false}}}})}
+ })}
+function flat(){return rows.map(r=>{const o={ID:r.id,Submitted:new Date(r.created_at).toLocaleString()};Q.forEach(q=>{const v=r.answers[q.id];const k=q.id.slice(1)+'. '+q.q;
+ if(q.type==='grid')q.rows.forEach(w=>o[k+' ['+w+']']=v?v[w]:'');else o[k]=Array.isArray(v)?v.join(', '):(v??'')});return o})}
+function xl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat()),'Responses');
+ const s=[['Question','Option','Count']];Q.filter(q=>q.o).forEach(q=>cnt(q,q.o).forEach((c,k)=>s.push([q.q,q.o[k],c])));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s),'Summary');XLSX.writeFile(wb,'bite-and-beyond-results.xlsx')}
+async function pdf(){const el=$('#dash'),bg=getComputedStyle(document.body).backgroundColor;const c=await html2canvas(el,{scale:1.5,backgroundColor:bg});
+ const d=new jspdf.jsPDF('p','mm','a4'),W=210,H=297,ih=c.height*W/c.width;let y=0;
+ while(y<ih){const sh=Math.min(H,ih-y)*c.width/W,p=document.createElement('canvas');p.width=c.width;p.height=sh;
+  const x=p.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,p.width,p.height);x.drawImage(c,0,y*c.width/W,c.width,sh,0,0,c.width,sh);
+  if(y)d.addPage();d.addImage(p.toDataURL('image/jpeg',.9),'JPEG',0,0,W,sh*W/c.width);y+=H}
+ d.save('bite-and-beyond-results.pdf')}
+</script></body></html>
